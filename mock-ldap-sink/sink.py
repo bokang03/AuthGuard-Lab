@@ -29,13 +29,19 @@ class Handler(socketserver.BaseRequestHandler):
         }
         line = json.dumps(event, ensure_ascii=False)
         print(line, flush=True)
-        with open(LOG_PATH, "a", encoding="utf-8") as f:
-            f.write(line + "\n")
+        try:
+            with open(LOG_PATH, "a", encoding="utf-8") as f:
+                f.write(line + "\n")
+        except OSError as e:  # 바인드 마운트 권한 문제여도 stdout(docker compose logs)에는 남는다
+            print(f"log write failed: {e}", flush=True)
         # 응답 없이 연결 종료: 원격 코드 로딩까지는 절대 진행시키지 않는다.
 
 
 if __name__ == "__main__":
-    os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+    try:
+        os.makedirs(os.path.dirname(LOG_PATH), exist_ok=True)
+    except OSError:
+        pass
     socketserver.ThreadingTCPServer.allow_reuse_address = True
     with socketserver.ThreadingTCPServer(("0.0.0.0", 1389), Handler) as srv:
         print("mock-ldap-sink listening on :1389", flush=True)
