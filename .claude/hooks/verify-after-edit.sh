@@ -4,8 +4,17 @@
 set -uo pipefail
 
 INPUT=$(cat)
-FILE_PATH=$(printf '%s' "$INPUT" | { python3 -c "import sys,json;print(json.load(sys.stdin).get('tool_input',{}).get('file_path',''))" 2>/dev/null \
-  || python -c "import sys,json;print(json.load(sys.stdin).get('tool_input',{}).get('file_path',''))" 2>/dev/null; })
+# Windows 에서는 python3/python 이 Microsoft Store 스텁일 수 있어, 실제로 실행되는 인터프리터를 고른다.
+# (후보마다 입력을 따로 넘긴다: 앞 후보가 stdin 을 먹고 실패하면 뒤 후보가 빈 입력을 받던 문제 방지)
+FILE_PATH=""
+for p in python3 python py; do
+  command -v "$p" >/dev/null 2>&1 || continue
+  if OUT=$(printf '%s' "$INPUT" | "$p" -X utf8 -c "import sys,json;print(json.load(sys.stdin).get('tool_input',{}).get('file_path',''))" 2>/dev/null); then
+    FILE_PATH=$OUT
+    break
+  fi
+done
+FILE_PATH=${FILE_PATH%$'\r'}   # Windows 줄끝 CR 제거
 FILE_PATH=${FILE_PATH//\\//}   # Windows 경로(C:\...\auth-gateway\src\...) 정규화
 
 # auth-gateway 소스·빌드 파일이 수정된 경우에만 실행

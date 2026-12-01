@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "PY=$(command -v python3 || command -v python) || { echo '[Safety Guard] Python 을 찾지 못해 안전 검사를 할 수 없으므로 차단합니다.' >&2; exit 2; }; \"$PY\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/safety-target-guard.py\""
+            "command": "for p in python3 python py; do if command -v \"$p\" >/dev/null 2>&1 && \"$p\" -c '' >/dev/null 2>&1; then exec \"$p\" -X utf8 \"$CLAUDE_PROJECT_DIR/.claude/hooks/safety-target-guard.py\"; fi; done; echo '[Safety Guard] 실행 가능한 Python 을 찾지 못해 안전 검사를 할 수 없으므로 차단합니다.' >&2; exit 2"
           }
         ]
       }
