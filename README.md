@@ -31,7 +31,7 @@ cd authguard-lab
 cp .env.example .env
 docker compose up -d --build
 
-# 2) 게이트웨이 단독 빌드·테스트
+# 2) 게이트웨이 단독 빌드·테스트 (JDK 17 이상이면 실행 가능, JDK 21 이 없으면 Gradle 이 자동으로 내려받음)
 cd auth-gateway && ./gradlew test        # Windows: gradlew.bat test
 
 # 3) ARTEX 사후 점검 (복사하지 않고 상위 경로에서 실행)
