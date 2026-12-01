@@ -11,6 +11,7 @@ services:
         condition: service_healthy
     environment:
       SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:?.env 에 REDIS_PASSWORD 를 설정하세요}
       AUTHGUARD_RISK_STEPUP_THRESHOLD: ${RISK_STEPUP_THRESHOLD:-40}
       AUTHGUARD_RISK_BLOCK_THRESHOLD: ${RISK_BLOCK_THRESHOLD:-80}
       # Before/After 비교용: false 면 방어 계층을 끄고 legacy 와 같은 동작을 재현
@@ -46,6 +47,9 @@ services:
 
   redis:
     image: redis:7-alpine
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:?.env 에 REDIS_PASSWORD 를 설정하세요}"]
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
     ports:
       - "127.0.0.1:${REDIS_PORT:-6379}:6379"
     healthcheck:
