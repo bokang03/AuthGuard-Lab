@@ -33,7 +33,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * 같은 공격 요청을 vulnerable(authguard.hardened=false) 과 hardened(true) 게이트웨이에 보내 결과 차이를 검증한다.
- * Redis 대신 같은 의미의 메모리 슬라이딩 윈도우를 쓴다 (Redis 자체는 RedisRiskWindowStoreTest 가 검증).
+ * Redis 대신 같은 의미의 메모리 슬라이딩 윈도우를 쓰고, Redis 헬스 체크도 꺼서 Redis 없이 돈다
+ * (Redis 자체는 RedisRiskWindowStoreTest 가 검증).
  */
 class ModeComparisonIntegrationTest {
 
@@ -69,7 +70,7 @@ class ModeComparisonIntegrationTest {
     }
 
     @Nested
-    @SpringBootTest(properties = "authguard.hardened=false")
+    @SpringBootTest(properties = {"authguard.hardened=false", "management.health.redis.enabled=false"})
     @AutoConfigureMockMvc
     @Import(InMemoryStoreConfig.class)
     class Vulnerable {
@@ -117,7 +118,7 @@ class ModeComparisonIntegrationTest {
     }
 
     @Nested
-    @SpringBootTest(properties = "authguard.hardened=true")
+    @SpringBootTest(properties = {"authguard.hardened=true", "management.health.redis.enabled=false"})
     @AutoConfigureMockMvc
     @Import(InMemoryStoreConfig.class)
     class Hardened {
