@@ -1,0 +1,59 @@
+# AuthGuard Lab 로컬 실험 환경
+# - 모든 포트는 127.0.0.1 루프백에만 게시합니다.
+# - ARTEX(공격 에이전트)는 이 compose 에 넣지 않고 ../artex-ko 에서 따로 실행합니다 (AGPL-3.0 분리).
+name: authguard-lab
+
+services:
+  auth-gateway:
+    build: ./auth-gateway
+    depends_on:
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATA_REDIS_HOST: redis
+      AUTHGUARD_RISK_STEPUP_THRESHOLD: ${RISK_STEPUP_THRESHOLD:-40}
+      AUTHGUARD_RISK_BLOCK_THRESHOLD: ${RISK_BLOCK_THRESHOLD:-80}
+      # Before/After 비교용: false 면 방어 계층을 끄고 legacy 와 같은 동작을 재현
+      AUTHGUARD_HARDENED: ${AUTHGUARD_HARDENED:-true}
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+
+  legacy-php-target:
+    image: nginx:1.27-alpine
+    depends_on: [legacy-php-fpm]
+    volumes:
+      - ./legacy-php-target/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./legacy-php-target/src:/var/www/html:ro
+      - ./legacy-php-target/uploads:/var/www/html/uploads:ro
+    networks: [default, sandbox]
+    ports:
+      - "127.0.0.1:${LEGACY_PHP_PORT:-8081}:80"
+
+  legacy-php-fpm:
+    image: php:8.3-fpm-alpine
+    volumes:
+      - ./legacy-php-target/src:/var/www/html:ro
+      - ./legacy-php-target/uploads:/var/www/html/uploads
+    # 웹쉘 대조군 샌드박스: php-fpm 은 internal 네트워크에만 붙여 외부망(egress)을 막습니다
+    networks: [sandbox]
+
+  mock-ldap-sink:
+    build: ./mock-ldap-sink
+    volumes:
+      - ./mock-ldap-sink/logs:/app/logs
+    ports:
+      - "127.0.0.1:${LDAP_SINK_PORT:-1389}:1389"
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "127.0.0.1:${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+networks:
+  sandbox:
+    internal: true

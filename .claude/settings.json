@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "PY=$(command -v python3 || command -v python) || { echo '[Safety Guard] Python 을 찾지 못해 안전 검사를 할 수 없으므로 차단합니다.' >&2; exit 2; }; \"$PY\" \"$CLAUDE_PROJECT_DIR/.claude/hooks/safety-target-guard.py\""
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/verify-after-edit.sh\""
+          }
+        ]
+      }
+    ]
+  }
+}

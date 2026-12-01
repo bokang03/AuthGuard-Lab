@@ -1,0 +1,29 @@
+# Build
+**/build/
+**/.gradle/
+**/out/
+*.class
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# Env / secrets
+.env
+*.env.local
+
+# Runtime data
+legacy-php-target/uploads/*
+!legacy-php-target/uploads/.gitkeep
+mock-ldap-sink/logs/
+ops-runner/results/*
+!ops-runner/results/.gitkeep
+
+# OS
+.DS_Store
+Thumbs.db
+
+# 외부 레포가 실수로 안에 들어오지 않게 (artex-ko 는 ../artex-ko 에 둡니다)
+external/
+artex-ko/
