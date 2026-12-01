@@ -78,8 +78,10 @@ class FileSanitizationPipelineTest {
 
         assertThat(s.path().getParent()).isEqualTo(pipeline.quarantineDir());
         assertThat(s.path().getFileName().toString()).matches("[0-9a-f-]{36}\\.jpg").isEqualTo(s.id() + ".jpg");
-        assertThat(Files.isExecutable(s.path())).isFalse();
+        // 실행 권한은 POSIX 파일시스템에서만 검사한다. Windows 는 실행 비트가 없어 isExecutable 이 항상 true 를 돌려준다
+        // (Windows 에서는 웹 루트 밖 격리 경로 + 확장자 고정(.jpg/.png)이 실행을 막는다).
         if (FileSystems.getDefault().supportedFileAttributeViews().contains("posix")) {
+            assertThat(Files.isExecutable(s.path())).isFalse();
             assertThat(Files.getPosixFilePermissions(s.path()))
                     .containsExactlyInAnyOrder(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE);
         }

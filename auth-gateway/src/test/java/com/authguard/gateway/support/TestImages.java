@@ -11,7 +11,11 @@ import javax.imageio.ImageIO;
 
 public final class TestImages {
     public static final String MARKER = "AUTHGUARD_WEBSHELL_EXECUTED";
-    public static final String WEBSHELL = "<?php echo '" + MARKER + "'; system($_GET['c']); ?>";
+    /**
+     * 실험용 무해 웹쉘: 실행되면 마커만 출력한다. system($_GET[..]) 같은 실제 명령 실행 코드는 넣지 않는다
+     * (백신이 테스트 중 파일을 격리해 테스트가 흔들리는 것도 막기 위함).
+     */
+    public static final String WEBSHELL = "<?php echo '" + MARKER + "'; ?>";
 
     private TestImages() {
     }
