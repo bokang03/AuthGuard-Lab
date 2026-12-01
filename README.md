@@ -58,5 +58,11 @@ Before/After 비교는 `.env` 에 `AUTHGUARD_HARDENED=false` 를 넣어 방어 �
 
 ## 출처 및 라이선스
 
-- `auth-gateway/src/main/resources/security/artex_indicators.csv` 는 [Aa-creat/artex](https://github.com/Aa-creat/artex) (ARTEX 한국어판) 의 `detections/indicators/artex_indicators.csv` 를 수정 없이 복사한 것이며, **AGPL-3.0** 라이선스를 따릅니다. 자세한 내용은 같은 폴더의 [`NOTICE.md`](auth-gateway/src/main/resources/security/NOTICE.md) 를 봅니다.
-- ARTEX 본체와 `artex_host_triage.py` 는 이 저장소에 포함하지 않으며, 별도 클론한 `../artex-ko` 에서 실행합니다.
+이 프로젝트는 오픈소스 **ARTEX 한국어판**을 활용합니다.
+
+- **출처:** https://github.com/Aa-creat/artex
+- **라이선스:** GNU Affero General Public License v3.0 (AGPL-3.0)
+- **가져온 파일:** `auth-gateway/src/main/resources/security/artex_indicators.csv`
+  (원본 경로 `detections/indicators/artex_indicators.csv`, 커밋 `6f8e1b2` 기준, 수정 없이 복사).
+  자세한 고지는 같은 폴더의 [`NOTICE.md`](auth-gateway/src/main/resources/security/NOTICE.md) 를 봅니다.
+- ARTEX 본체와 `artex_host_triage.py` 는 이 저장소에 포함하지 않으며, 위 주소에서 별도로 클론한 `../artex-ko` 에서 실행합니다.
