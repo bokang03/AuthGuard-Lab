@@ -13,7 +13,7 @@ allowed-tools: Read, Bash, Write
    - 정책 A·B·C 중 결과가 없는 정책은 표에 "미실행" 으로 남긴다.
    - 집계에는 `python3 ops-runner/report/aggregate.py ops-runner/results/summary-*.json` 을 우선 사용한다.
 
-2. **3대 핵심 지표 산출:** (판정 값은 게이트웨이 `RiskDecision` 이름과 같다: `ALLOW` / `STEP_UP_REQUIRED` / `BLOCKED`, 400 거부는 `REJECTED`)
+2. **3대 핵심 지표 산출:** (판정 값은 게이트웨이 `RiskDecision` 이름과 같다: `NORMAL` / `STEP_UP_REQUIRED` / `BLOCKED`, 400 거부는 `REJECTED`)
    - **공격 방어율(Recall):** 공격(`group=attack`) 요청 중 `BLOCKED` 또는 `REJECTED`(무력화) 비율
    - **정상 고객 오탐률(FP Rate):** 정상(`normal`) 및 공용 NAT(`nat`) 사용자 요청 중 `BLOCKED` 된 비율
    - **UX 마찰률(Friction Rate):** 정상 사용자 요청 중 `STEP_UP_REQUIRED` 비율 및 `http_req_duration` `p95`(ms)

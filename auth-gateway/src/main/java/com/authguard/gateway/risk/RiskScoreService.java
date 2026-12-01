@@ -1,34 +1,45 @@
 package com.authguard.gateway.risk;
 
 import com.authguard.gateway.config.AuthGuardProperties;
-import java.time.Duration;
-import org.springframework.data.redis.core.StringRedisTemplate;
+import java.time.Clock;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 /**
- * Redis 기반 위험 점수제. 영구 IP 차단 대신 윈도우 내 누적 점수로 통과/추가인증/차단을 판정한다.
- * key: risk:{clientKey}  (NAT 뒤 정상 고객 다수를 고려한 clientKey 설계는 docs/report.md 실험 대상)
+ * Redis 슬라이딩 윈도우 위험 점수제. 영구 IP 차단 대신 최근 window 안의 누적 점수로
+ * NORMAL / STEP_UP_REQUIRED / BLOCKED 를 판정한다. 점수는 시간이 지나면 이벤트 단위로 자연 감소한다.
+ * key: risk:{clientKey}
  */
 @Service
 public class RiskScoreService {
-    private final StringRedisTemplate redis;
-    private final AuthGuardProperties props;
+    private static final Logger audit = LoggerFactory.getLogger("AUTHGUARD_AUDIT");
 
-    public RiskScoreService(StringRedisTemplate redis, AuthGuardProperties props) {
-        this.redis = redis;
-        this.props = props;
+    private final RiskWindowStore store;
+    private final AuthGuardProperties props;
+    private final Clock clock;
+
+    @Autowired
+    public RiskScoreService(RiskWindowStore store, AuthGuardProperties props) {
+        this(store, props, Clock.systemUTC());
     }
 
+    RiskScoreService(RiskWindowStore store, AuthGuardProperties props, Clock clock) {
+        this.store = store;
+        this.props = props;
+        this.clock = clock;
+    }
+
+    /** 신호를 기록하고 갱신된 점수를 돌려준다. */
     public long record(String clientKey, RiskSignal signal) {
-        String key = "risk:" + clientKey;
-        Long score = redis.opsForValue().increment(key, signal.weight());
-        redis.expire(key, Duration.ofSeconds(props.risk().windowSeconds()));
-        return score == null ? 0 : score;
+        long score = store.addAndSum(key(clientKey), signal.weight(), clock.millis(), windowMillis());
+        audit.info("signal={} client={} score={} decision={}", signal, clientKey, score, decide(score, props.risk()));
+        return score;
     }
 
     public long score(String clientKey) {
-        String v = redis.opsForValue().get("risk:" + clientKey);
-        return v == null ? 0 : Long.parseLong(v);
+        return store.sum(key(clientKey), clock.millis(), windowMillis());
     }
 
     public RiskDecision decide(String clientKey) {
@@ -38,6 +49,18 @@ public class RiskScoreService {
     public static RiskDecision decide(long score, AuthGuardProperties.Risk risk) {
         if (score >= risk.blockThreshold()) return RiskDecision.BLOCKED;
         if (score >= risk.stepupThreshold()) return RiskDecision.STEP_UP_REQUIRED;
-        return RiskDecision.ALLOW;
+        return RiskDecision.NORMAL;
+    }
+
+    public AuthGuardProperties.Risk thresholds() {
+        return props.risk();
+    }
+
+    private long windowMillis() {
+        return props.risk().windowSeconds() * 1000;
+    }
+
+    private static String key(String clientKey) {
+        return "risk:" + clientKey;
     }
 }

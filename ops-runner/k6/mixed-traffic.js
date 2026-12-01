@@ -7,7 +7,7 @@ import { Counter } from 'k6/metrics';
 const BASE = __ENV.BASE_URL || 'http://127.0.0.1:8080';
 const POLICY = __ENV.POLICY || 'C';
 
-// 판정 집계: 태그 group(normal|nat|attack) × decision(ALLOW|STEP_UP_REQUIRED|BLOCKED|REJECTED)
+// 판정 집계: 태그 group(normal|nat|attack) × decision(NORMAL|STEP_UP_REQUIRED|BLOCKED|REJECTED)
 const decisions = new Counter('authguard_decisions');
 
 export const options = {
@@ -23,7 +23,7 @@ function login(group, headers = {}) {
     headers: Object.assign({ 'Content-Type': 'application/json' }, headers),
     tags: { group },
   });
-  let decision = 'REJECTED';
+  let decision = 'REJECTED'; // NORMAL | STEP_UP_REQUIRED | BLOCKED | REJECTED(400)
   try { decision = res.json('decision') || decision; } catch (_) { /* 400 등 본문 없음 */ }
   decisions.add(1, { group, decision });
 }

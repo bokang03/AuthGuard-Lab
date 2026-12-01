@@ -20,9 +20,18 @@ management:
         include: health,info
 
 authguard:
-  hardened: true                 # false = Before 모드 (방어 계층 off)
+  hardened: true                 # false = Before(vulnerable) 모드: 방어 계층 off
   indicators-path: classpath:security/artex_indicators.csv
+  # true 면 X-Forwarded-For 첫 값을 고객 식별키로 사용 (k6 의 NAT 시나리오용. 앞단 프록시가 없으면 위조 가능하므로 기본 false)
+  trust-forwarded-for: false
   risk:
-    stepup-threshold: 40         # 이 점수 이상이면 추가인증(Step-up)
-    block-threshold: 80          # 이 점수 이상이면 차단
-    window-seconds: 600          # 점수 누적 윈도우 (Redis TTL)
+    stepup-threshold: 40         # 이 점수 이상이면 추가인증(STEP_UP_REQUIRED)
+    block-threshold: 80          # 이 점수 이상이면 차단(BLOCKED)
+    window-seconds: 600          # 슬라이딩 윈도우 길이
+  recon:
+    window-seconds: 60           # 정찰 행동 탐지 윈도우
+    max-not-found: 20            # 윈도우 안에서 404 가 이 횟수를 넘으면 RECON_BURST
+  upload:
+    quarantine-dir: ${java.io.tmpdir}/authguard/quarantine            # hardened: 웹 루트 밖 비실행 격리 저장소
+    vulnerable-dir: ${java.io.tmpdir}/authguard/vulnerable-uploads    # vulnerable: 원본 이름·바이트 그대로 저장 (대조군)
+    max-pixels: 40000000         # 디컴프레션 폭탄 방지 (가로x세로 최대 픽셀 수)

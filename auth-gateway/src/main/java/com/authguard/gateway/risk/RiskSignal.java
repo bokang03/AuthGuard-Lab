@@ -6,7 +6,7 @@ public enum RiskSignal {
     JNDI_PAYLOAD(80),
     MALICIOUS_UPLOAD(80),
     LOGIN_FAILURE(10),
-    RECON_BURST(30); // TODO: 행동 탐지(경로 열거 속도 등)
+    RECON_BURST(30);   // 짧은 시간 안의 404 폭증 (경로 열거형 자율 정찰)
 
     private final int weight;
 
